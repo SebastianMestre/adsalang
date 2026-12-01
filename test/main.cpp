@@ -10,7 +10,6 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-
 std::map<std::string, std::vector<std::string>> test_names;
 extern "C" void register_test(char const* file, char const* symbol) {
 	test_names[file].emplace_back(symbol);
@@ -123,6 +122,8 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 			std::begin(buf) + n_read);
 	}
 
+	close(pipefd[0]);
+
 	auto status = 0;
 	if (waitpid(pid, &status, 0) < 0)
 		throw std::runtime_error("waitpid failed");
@@ -153,19 +154,67 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 
 	std::map<std::string, SingleTestReport> result;
 
-	for (auto [k,vs] : test_names) {
+	for (auto const& [k, vs] : test_names) {
 		for (auto v : vs) {
+			std::cerr << "Running " << k << ":" << v << "\n";
+
+			int pipefd2[2];
+			if (pipe(pipefd2) == -1) {
+				// maybe print an error?
+				return RanTests{std::move(result)};
+			}
 
 			int pid = fork();
 			if (pid < 0) {
-				throw std::runtime_error("fork failed");
+				// maybe print an error?
+				return RanTests{std::move(result)};
 			}
 
 			// some TODOs for later
 			if (pid == 0) {
-				// dlopen(so_path), dlsym(v), run the function, exit(0) on succes
+				close(pipefd2[0]);
+				// dlopen(so_path), dlsym(v), run the function, exit(0) on
+				// succes
+				void* so_handle =
+					dlopen(so_path.c_str(), RTLD_LAZY | RTLD_LOCAL);
+				void* fn_handle = dlsym(so_handle, v.c_str());
+				void (*fn)();
+				*(void**)fn = fn_handle;
+				fn();
+				_exit(0);
 			} else {
-				// wait for child exit status, capture stderr, push single report to result
+				close(pipefd2[1]);
+				// wait for child exit status, capture stderr, push single
+				// report to result
+
+				std::string stderr_content;
+				auto buf = std::array<char, 1024>();
+				auto n_read = ssize_t(0);
+				while ((n_read = read(pipefd2[0], buf.data(), buf.size())) >
+				       0) {
+					stderr_content.insert(
+						std::end(stderr_content),
+						std::begin(buf),
+						std::begin(buf) + n_read);
+				}
+
+				close(pipefd2[0]);
+
+				auto status = 0;
+				if (waitpid(pid, &status, 0) < 0)
+					throw std::runtime_error("waitpid failed");
+				else if (WIFEXITED(status))
+					status = WEXITSTATUS(status);
+				else if (WIFSIGNALED(status))
+					status = 128 + WTERMSIG(status);
+				else
+					throw std::runtime_error("child did not exit");
+
+				if (status == 0) {
+					result[v] = TestOk{};
+				} else {
+					result[v] = TestFailed{status, std::move(stderr_content)};
+				}
 			}
 		}
 	}
@@ -249,7 +298,16 @@ auto show_single_report(fs::path const& path, FailedToCompile const& report)
 	std::cout << "  output:\n" << report.output << "\n";
 }
 
-auto show_single_report(fs::path const& path, RanTests const& report) -> void {}
+auto show_single_report(fs::path const& path, RanTests const& report) -> void {
+	for (auto const& [k, v] : report.test_results) {
+		if (std::holds_alternative<TestFailed>(v)) {
+			auto const& v_ = std::get<TestFailed>(v);
+			std::cout << "- FAIL " << k << "(status:" << v_.status_code
+			          << ")\n";
+			std::cout << v_.stderr_content << "\n";
+		}
+	}
+}
 
 auto show_single_report(fs::path const& path, TestReport const& report)
 	-> void {
