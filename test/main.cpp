@@ -69,7 +69,7 @@ auto gather_test_files() -> std::vector<fs::path> {
 }
 
 auto show_single_summary(std::string const&, TestReport const&) -> void;
-auto show_single_report(std::string const&, TestReport const&) -> void;
+auto show_single_report(fs::path const&, TestReport const&) -> void;
 
 auto show_reports(std::map<fs::path, TestReport> const& reports) -> void {
 	for (auto const& [path, report] : reports) {
@@ -116,7 +116,7 @@ auto show_single_summary(std::string const& path, TestReport const& report)
 	           report);
 }
 
-auto show_single_report(std::string const& path, FailedToCompile const& report)
+auto show_single_report(fs::path const& path, FailedToCompile const& report)
 	-> void {
 	// TODO extract test name
 	std::cout << "COMPILATION ERROR " << path << "\n";
@@ -124,10 +124,10 @@ auto show_single_report(std::string const& path, FailedToCompile const& report)
 	std::cout << "  output:\n" << report.output << "\n";
 }
 
-auto show_single_report(std::string const& path, RanTests const& report)
+auto show_single_report(fs::path const& path, RanTests const& report)
 	-> void {}
 
-auto show_single_report(std::string const& path, TestReport const& report)
+auto show_single_report(fs::path const& path, TestReport const& report)
 	-> void {
 	std::visit([&](auto const& report_) { show_single_report(path, report_); },
 	           report);
