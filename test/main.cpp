@@ -6,8 +6,8 @@
 #include <variant>
 #include <vector>
 
-#include <unistd.h>
 #include <sys/wait.h>
+#include <unistd.h>
 
 namespace fs = std::filesystem;
 
@@ -70,14 +70,7 @@ auto compile_and_run_file(fs::path const& path) -> TestReport {
 	std::string in_str = path.string();
 
 	char argv_data[][1024] = {
-		"clang++",
-		"-std=c++20",
-		"-shared",
-		"-fPIC",
-		"-o",
-		"",
-		"",
-		"asdalang.o",
+		"clang++", "-std=c++20", "-shared", "-fPIC", "-o", "", "", "asdalang.o",
 	};
 
 	// TODO: bounds checking et al
@@ -89,15 +82,9 @@ auto compile_and_run_file(fs::path const& path) -> TestReport {
 		dup2(pipefd[1], 2); // redirect stderr into the fifo
 
 		char* const argv[] = {
-			argv_data[0],
-			argv_data[1],
-			argv_data[2],
-			argv_data[3],
-			argv_data[4],
-			argv_data[5],
-			argv_data[6],
-			argv_data[7],
-			nullptr,
+			argv_data[0], argv_data[1], argv_data[2],
+			argv_data[3], argv_data[4], argv_data[5],
+			argv_data[6], argv_data[7], nullptr,
 		};
 		execvp("clang++", argv);
 		_exit(127);
@@ -109,7 +96,8 @@ auto compile_and_run_file(fs::path const& path) -> TestReport {
 	auto buf = std::array<char, 1024>();
 	auto n_read = ssize_t(0);
 	while ((n_read = read(pipefd[0], buf.data(), buf.size())) > 0) {
-		stderr_content.insert(std::end(stderr_content), std::begin(buf), std::begin(buf) + n_read);
+		stderr_content.insert(std::end(stderr_content), std::begin(buf),
+		                      std::begin(buf) + n_read);
 	}
 
 	auto status = 0;
@@ -121,7 +109,7 @@ auto compile_and_run_file(fs::path const& path) -> TestReport {
 		status = 128 + WTERMSIG(status);
 	else
 		throw std::runtime_error("child did not exit");
-	
+
 	if (status != 0) {
 		std::string command;
 		for (char* piece : argv_data) {
@@ -209,8 +197,7 @@ auto show_single_report(fs::path const& path, FailedToCompile const& report)
 	std::cout << "  output:\n" << report.output << "\n";
 }
 
-auto show_single_report(fs::path const& path, RanTests const& report)
-	-> void {}
+auto show_single_report(fs::path const& path, RanTests const& report) -> void {}
 
 auto show_single_report(fs::path const& path, TestReport const& report)
 	-> void {
