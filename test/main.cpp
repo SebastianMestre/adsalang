@@ -161,8 +161,11 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 				throw std::runtime_error("fork failed");
 			}
 
+			// some TODOs for later
 			if (pid == 0) {
+				// dlopen(so_path), dlsym(v), run the function, exit(0) on succes
 			} else {
+				// wait for child exit status, capture stderr, push single report to result
 			}
 		}
 	}
