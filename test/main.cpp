@@ -10,6 +10,46 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+/*
+
+Contributor:
+This code freaking sucks but it appears to get the job done
+You are welcome to refactor it if you want
+
+Some details:
+
+This function finds each test_*.cpp file under the test/ file tree, compiles it
+to a shared library and runs each test in it.
+
+Test functions are declared using the TEST(NAME) macro. For example:
+
+TEST(addition_has_zero_identity) {
+	assert(add(0, 0) == 0);
+	assert(add(5, 0) == 5);
+	assert(add(0, 7) == 7);
+}
+
+Original idea was to just have TEST() generate names with a special prefix and
+then fishing those out of the shared lib headers, but i found parsing ELF
+headers too annoying and so googled and came up with this workaround:
+
+The TEST() macro generates:
+- a function with __attribute__((constructor)) that calls
+  register_test(__FILE__, "NAME") plus,
+- the signature for an extern "C" function named NAME where the user writes
+  their test
+
+FYI __attribute__((constructor)) are functions that run as soon as the shared
+library is loaded.
+
+register_test(file, name) just stores those pairs in a map, that we can later
+traverse and use to look up the symbols in the .so
+
+Each compiler invocation and test is ran in a separate process using fork and
+pipes to capture stderr. It's a bit clunky but it works.
+
+*/
+
 std::map<std::string, std::vector<std::string>> test_names;
 extern "C" void register_test(char const* file, char const* symbol) {
 	test_names[file].emplace_back(symbol);
