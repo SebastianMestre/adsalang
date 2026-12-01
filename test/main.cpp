@@ -119,6 +119,8 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 		"-fPIC",
 		"-include",
 		"libtest.hpp",
+		"-I",
+		"../src",
 		"-o",
 		"",
 		"",
@@ -126,8 +128,8 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 	};
 
 	// TODO: bounds checking et al
-	strcpy(argv_data[7], so_path.c_str());
-	strcpy(argv_data[8], cpp_path.c_str());
+	strcpy(argv_data[9], so_path.c_str());
+	strcpy(argv_data[10], cpp_path.c_str());
 
 	if (pid == 0) {
 		close(pipefd[0]);
@@ -144,6 +146,8 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 			argv_data[7],
 			argv_data[8],
 			argv_data[9],
+			argv_data[10],
+			argv_data[11],
 			nullptr,
 		};
 		execvp("clang++", argv);
