@@ -28,35 +28,50 @@ struct RanTests {
 
 using TestReport = std::variant<FailedToCompile, RanTests>;
 
-auto compile_and_run_file(std::string path) -> TestReport;
-auto gather_test_files() -> std::vector<std::string>;
-auto show_reports(std::map<std::string, TestReport> const& reports) -> void;
+auto compile_and_run_file(fs::path const& path) -> TestReport;
+auto gather_test_files() -> std::vector<fs::path>;
+auto show_reports(std::map<fs::path, TestReport> const& reports) -> void;
 
 auto main() -> int {
 
-	auto test_reports = std::map<std::string, TestReport>();
+	auto test_reports = std::map<fs::path, TestReport>();
 
 	auto test_files = gather_test_files();
 
-	for (auto test_file : test_files) {
+	for (auto const& test_file : test_files) {
 		test_reports[test_file] = compile_and_run_file(test_file);
 	}
 
 	show_reports(test_reports);
 }
 
-auto compile_and_run_file(std::string path) -> TestReport {
+auto compile_and_run_file(fs::path const& path) -> TestReport {
 	return FailedToCompile{"fakecommand", "fakeoutput"};
 }
 
-auto gather_test_files() -> std::vector<std::string> {
-	return {"fakepath"};
+auto gather_test_files() -> std::vector<fs::path> {
+	std::vector<fs::path> result;
+
+	fs::path root = ".";
+	for (auto const& f : fs::recursive_directory_iterator(root)) {
+		if (!f.is_regular_file())
+			continue;
+		auto ext = f.path().extension();
+		if (ext != ".cpp")
+			continue;
+		auto stem = f.path().stem().string();
+		if (!stem.starts_with("test_"))
+			continue;
+		result.push_back(f.path());
+	}
+
+	return result;
 }
 
 auto show_single_summary(std::string const&, TestReport const&) -> void;
 auto show_single_report(std::string const&, TestReport const&) -> void;
 
-auto show_reports(std::map<std::string, TestReport> const& reports) -> void {
+auto show_reports(std::map<fs::path, TestReport> const& reports) -> void {
 	for (auto const& [path, report] : reports) {
 		show_single_summary(path, report);
 	}
