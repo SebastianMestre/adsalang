@@ -24,9 +24,9 @@ to a shared library and runs each test in it.
 Test functions are declared using the TEST(NAME) macro. For example:
 
 TEST(addition_has_zero_identity) {
-	assert(add(0, 0) == 0);
-	assert(add(5, 0) == 5);
-	assert(add(0, 7) == 7);
+    assert(add(0, 0) == 0);
+    assert(add(5, 0) == 5);
+    assert(add(0, 7) == 7);
 }
 
 Original idea was to just have TEST() generate names with a special prefix and
@@ -124,7 +124,7 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 		"-o",
 		"",
 		"",
-		"asdalang.o",
+		"../bin/libasdalang.a",
 	};
 
 	// TODO: bounds checking et al
@@ -320,11 +320,13 @@ auto show_reports(std::map<fs::path, TestReport> const& reports) -> void {
 }
 
 auto show_single_summary(
-	std::string const& path, FailedToCompile const& report) {
+	[[maybe_unused]] std::string const& path,
+	[[maybe_unused]] FailedToCompile const& report) {
 	std::cout << "C";
 }
 
-auto show_single_summary(std::string const& path, RanTests const& report) {
+auto show_single_summary(
+	[[maybe_unused]] std::string const& path, RanTests const& report) {
 	int const PASS = 0;
 	int const ASSERTION = 1;
 	int const OTHER = 2;
@@ -381,7 +383,7 @@ auto show_single_report(fs::path const& path, RanTests const& report) -> void {
 			auto const& v_ = std::get<TestFailed>(v);
 			std::cout << "- FAIL " << k;
 			if (v_.status_code != 134) {
-				std:: cout << " " << "(status:" << v_.status_code << ")";
+				std::cout << " " << "(status:" << v_.status_code << ")";
 			}
 			std::cout << "\n";
 			std::cout << v_.stderr_content << "\n";
