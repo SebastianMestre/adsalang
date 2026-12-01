@@ -1,0 +1,15 @@
+#!/bin/bash
+
+test_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+
+cd $test_dir
+
+CXX=${CXX:-clang++}
+
+if [[ main.cpp -nt main ]]; then
+	echo "Compiling test runner"
+	$CXX main.cpp -o main
+	echo "done"
+fi
+
+./main
