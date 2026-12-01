@@ -8,7 +8,7 @@ CXX=${CXX:-clang++}
 
 if [[ main.cpp -nt main ]]; then
 	echo "Compiling test runner"
-	$CXX -std=c++20 main.cpp -o main
+	$CXX -std=c++20 main.cpp -o main || { echo "failed"; exit 1; }
 	echo "done"
 fi
 

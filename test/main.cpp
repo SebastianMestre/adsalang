@@ -6,6 +6,9 @@
 #include <variant>
 #include <vector>
 
+#include <unistd.h>
+#include <sys/wait.h>
+
 namespace fs = std::filesystem;
 
 struct FailedToCompile {
@@ -46,7 +49,89 @@ auto main() -> int {
 }
 
 auto compile_and_run_file(fs::path const& path) -> TestReport {
-	return FailedToCompile{"fakecommand", "fakeoutput"};
+
+	// run compiler
+	// i guess that'd be fork() and then exec()
+
+	auto out = path;
+	out.replace_extension(".so");
+
+	int pipefd[2];
+	if (pipe(pipefd) == -1) {
+		throw std::runtime_error("pipe failed");
+	}
+
+	auto const pid = fork();
+	if (pid < 0) {
+		throw std::runtime_error("fork failed"); // TODO perror?
+	}
+
+	std::string out_str = out.string();
+	std::string in_str = path.string();
+
+	char argv_data[][1024] = {
+		"clang++",
+		"-std=c++20",
+		"-shared",
+		"-fPIC",
+		"-o",
+		"",
+		"",
+		"asdalang.o",
+	};
+
+	// TODO: bounds checking et al
+	strcpy(argv_data[5], out_str.c_str());
+	strcpy(argv_data[6], in_str.c_str());
+
+	if (pid == 0) {
+		close(pipefd[0]);
+		dup2(pipefd[1], 2); // redirect stderr into the fifo
+
+		char* const argv[] = {
+			argv_data[0],
+			argv_data[1],
+			argv_data[2],
+			argv_data[3],
+			argv_data[4],
+			argv_data[5],
+			argv_data[6],
+			argv_data[7],
+			nullptr,
+		};
+		execvp("clang++", argv);
+		_exit(127);
+	}
+
+	close(pipefd[1]);
+
+	std::string stderr_content;
+	auto buf = std::array<char, 1024>();
+	auto n_read = ssize_t(0);
+	while ((n_read = read(pipefd[0], buf.data(), buf.size())) > 0) {
+		stderr_content.insert(std::end(stderr_content), std::begin(buf), std::begin(buf) + n_read);
+	}
+
+	auto status = 0;
+	if (waitpid(pid, &status, 0) < 0)
+		throw std::runtime_error("waitpid failed");
+	else if (WIFEXITED(status))
+		status = WEXITSTATUS(status);
+	else if (WIFSIGNALED(status))
+		status = 128 + WTERMSIG(status);
+	else
+		throw std::runtime_error("child did not exit");
+	
+	if (status != 0) {
+		std::string command;
+		for (char* piece : argv_data) {
+			command += " ";
+			command += std::string(piece);
+		}
+		return FailedToCompile{std::move(command), std::move(stderr_content)};
+	}
+
+	return {};
 }
 
 auto gather_test_files() -> std::vector<fs::path> {
