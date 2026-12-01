@@ -8,7 +8,7 @@ CXX=${CXX:-clang++}
 
 if [[ main.cpp -nt main ]]; then
 	echo "Compiling test runner"
-	$CXX -std=c++20 main.cpp -o main -rdynamic || { echo "failed"; exit 1; }
+	$CXX -std=c++20 main.cpp -o main -Wall -Wextra -rdynamic || { echo "failed"; exit 1; }
 	echo "done"
 fi
 

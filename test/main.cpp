@@ -143,7 +143,6 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 		return FailedToCompile{std::move(command), std::move(stderr_content)};
 	}
 
-	std::cerr << "dlopen(" << so_path.c_str() << ")\n";
 	void* handle = dlopen(so_path.c_str(), RTLD_NOW | RTLD_LOCAL);
 	if (!handle) {
 		fprintf(stderr, "%s\n", dlerror());
@@ -156,7 +155,6 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 
 	for (auto const& [k, vs] : test_names) {
 		for (auto v : vs) {
-			std::cerr << "Running " << k << ":" << v << "\n";
 
 			int pipefd2[2];
 			if (pipe(pipefd2) == -1) {
@@ -173,13 +171,14 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 			// some TODOs for later
 			if (pid == 0) {
 				close(pipefd2[0]);
+				dup2(pipefd2[1], 2);
 				// dlopen(so_path), dlsym(v), run the function, exit(0) on
 				// succes
 				void* so_handle =
 					dlopen(so_path.c_str(), RTLD_LAZY | RTLD_LOCAL);
 				void* fn_handle = dlsym(so_handle, v.c_str());
 				void (*fn)();
-				*(void**)fn = fn_handle;
+				*(void**)&fn = fn_handle;
 				fn();
 				_exit(0);
 			} else {
@@ -253,6 +252,27 @@ auto show_reports(std::map<fs::path, TestReport> const& reports) -> void {
 	for (auto const& [path, report] : reports) {
 		show_single_report(path, report);
 	}
+
+	int tests_ran = 0;
+	int tests_passed = 0;
+
+	for (auto const& [path, report] : reports) {
+		if (!std::holds_alternative<RanTests>(report)) {
+			continue;
+		}
+
+		auto const& report_ = std::get<RanTests>(report);
+
+		tests_ran += int(report_.test_results.size());
+
+		for (auto const& [_, result] : report_.test_results) {
+			if (std::holds_alternative<TestOk>(result)) {
+				tests_passed += 1;
+			}
+		}
+	}
+
+	std::cout << "Passed [" << tests_passed << " / " << tests_ran << "]\n";
 }
 
 auto show_single_summary(
@@ -299,11 +319,27 @@ auto show_single_report(fs::path const& path, FailedToCompile const& report)
 }
 
 auto show_single_report(fs::path const& path, RanTests const& report) -> void {
+	bool any_fail = false;
+	for (auto const& [k, v] : report.test_results) {
+		if (std::holds_alternative<TestFailed>(v)) {
+			any_fail = true;
+		}
+	}
+
+	if (!any_fail) {
+		return;
+	}
+
+	std::cout << "==== Failures in file " << path << " ====\n";
+
 	for (auto const& [k, v] : report.test_results) {
 		if (std::holds_alternative<TestFailed>(v)) {
 			auto const& v_ = std::get<TestFailed>(v);
-			std::cout << "- FAIL " << k << "(status:" << v_.status_code
-			          << ")\n";
+			std::cout << "- FAIL " << k;
+			if (v_.status_code != 134) {
+				std:: cout << " " << "(status:" << v_.status_code << ")";
+			}
+			std::cout << "\n";
 			std::cout << v_.stderr_content << "\n";
 		}
 	}
