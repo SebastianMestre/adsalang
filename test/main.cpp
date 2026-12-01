@@ -134,6 +134,10 @@ auto compile_and_run_file(fs::path const& path) -> TestReport {
 		return FailedToCompile{std::move(command), std::move(stderr_content)};
 	}
 
+	// compilation success -- open dynamic lib and load all relevant symbols
+
+	void* handle = dlopen(out.c_str());
+
 	return {};
 }
 
