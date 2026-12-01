@@ -6,8 +6,15 @@
 #include <variant>
 #include <vector>
 
+#include <dlfcn.h>
 #include <sys/wait.h>
 #include <unistd.h>
+
+
+std::map<std::string, std::vector<std::string>> test_names;
+extern "C" void register_test(char const* file, char const* symbol) {
+	test_names[file].emplace_back(symbol);
+}
 
 namespace fs = std::filesystem;
 
@@ -48,13 +55,13 @@ auto main() -> int {
 	show_reports(test_reports);
 }
 
-auto compile_and_run_file(fs::path const& path) -> TestReport {
+auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 
 	// run compiler
 	// i guess that'd be fork() and then exec()
 
-	auto out = path;
-	out.replace_extension(".so");
+	auto so_path = cpp_path;
+	so_path.replace_extension(".so");
 
 	int pipefd[2];
 	if (pipe(pipefd) == -1) {
@@ -66,14 +73,13 @@ auto compile_and_run_file(fs::path const& path) -> TestReport {
 		throw std::runtime_error("fork failed"); // TODO perror?
 	}
 
-	std::string out_str = out.string();
-	std::string in_str = path.string();
-
 	char argv_data[][1024] = {
 		"clang++",
 		"-std=c++20",
 		"-shared",
 		"-fPIC",
+		"-include",
+		"libtest.hpp",
 		"-o",
 		"",
 		"",
@@ -81,8 +87,8 @@ auto compile_and_run_file(fs::path const& path) -> TestReport {
 	};
 
 	// TODO: bounds checking et al
-	strcpy(argv_data[5], out_str.c_str());
-	strcpy(argv_data[6], in_str.c_str());
+	strcpy(argv_data[7], so_path.c_str());
+	strcpy(argv_data[8], cpp_path.c_str());
 
 	if (pid == 0) {
 		close(pipefd[0]);
@@ -97,6 +103,8 @@ auto compile_and_run_file(fs::path const& path) -> TestReport {
 			argv_data[5],
 			argv_data[6],
 			argv_data[7],
+			argv_data[8],
+			argv_data[9],
 			nullptr,
 		};
 		execvp("clang++", argv);
@@ -134,11 +142,22 @@ auto compile_and_run_file(fs::path const& path) -> TestReport {
 		return FailedToCompile{std::move(command), std::move(stderr_content)};
 	}
 
-	// compilation success -- open dynamic lib and load all relevant symbols
+	std::cerr << "dlopen(" << so_path.c_str() << ")\n";
+	void* handle = dlopen(so_path.c_str(), RTLD_NOW | RTLD_LOCAL);
+	if (!handle) {
+		throw std::runtime_error("dlopen failed");
+	}
 
-	void* handle = dlopen(out.c_str());
+	dlclose(handle);
 
-	return {};
+	for (auto [k,vs] : test_names) {
+		std::cerr << "TESTS IN " << k << ":\n";
+		for (auto v : vs) {
+			std::cerr << "\t" << v << "\n";
+		}
+	}
+
+	return RanTests{};
 }
 
 auto gather_test_files() -> std::vector<fs::path> {
