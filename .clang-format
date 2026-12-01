@@ -26,3 +26,10 @@ AlwaysBreakAfterReturnType: None
 # One initializer per line, comma aligned with the colon.
 BreakConstructorInitializers: BeforeComma
 PackConstructorInitializers: Never
+
+# Don't put stuff in a single line
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: false
+AllowShortLoopsOnASingleLine: false
+
+FixNamespaceComments: true
