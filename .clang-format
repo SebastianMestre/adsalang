@@ -1,0 +1,28 @@
+---
+# style not tracked by clang-format:
+# Almost Always Auto and trailing return types (`auto f() -> T`)
+
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+
+ColumnLimit: 80
+
+# Tabs for indentation and continuation. Spaces for alignment.
+# Tab stop is 4.
+UseTab: AlignWithSpaces
+TabWidth: 4
+IndentWidth: 4
+ContinuationIndentWidth: 4
+
+# East const: `int const`, `T const&`.
+QualifierAlignment: Right
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+
+# Keep `auto f() -> T` on one line when it fits.
+AlwaysBreakAfterReturnType: None
+
+# One initializer per line, comma aligned with the colon.
+BreakConstructorInitializers: BeforeComma
+PackConstructorInitializers: Never
