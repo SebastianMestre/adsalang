@@ -16,6 +16,14 @@ Contributor:
 This code freaking sucks but it appears to get the job done
 You are welcome to refactor it if you want
 
+Wanted features:
+- Add a timeout on each test -- we want to stop tests that take too long as
+  those are probably just infinite loops -- also as a good practice, tests
+  should be fast!
+- Right now things that raise exceptions just fail to link if they are not
+  compiled with -fPIC? look into this. I had to add -fPIC in the Makefile which
+  was not originally intended
+
 Some details:
 
 This function finds each test_*.cpp file under the test/ file tree, compiles it

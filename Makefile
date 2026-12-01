@@ -38,7 +38,7 @@ clean:
 $(BUILD_DIR)/%.o: $(SOURCE_DIR)/%.cpp
 	@printf "%-15s%s\n" "[ $(CXX) ]" $@
 	@mkdir -p $(dir $@)
-	@$(CXX) $(CXXFLAGS) -c -o $@ $<
+	@$(CXX) $(CXXFLAGS) -fPIC -c -o $@ $<
 
 $(BUILD_DIR)/%.d: $(SOURCE_DIR)/%.cpp
 	@mkdir -p $(dir $@)
