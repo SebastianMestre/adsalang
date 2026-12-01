@@ -145,19 +145,29 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 	std::cerr << "dlopen(" << so_path.c_str() << ")\n";
 	void* handle = dlopen(so_path.c_str(), RTLD_NOW | RTLD_LOCAL);
 	if (!handle) {
+		fprintf(stderr, "%s\n", dlerror());
 		throw std::runtime_error("dlopen failed");
 	}
 
 	dlclose(handle);
 
+	std::map<std::string, SingleTestReport> result;
+
 	for (auto [k,vs] : test_names) {
-		std::cerr << "TESTS IN " << k << ":\n";
 		for (auto v : vs) {
-			std::cerr << "\t" << v << "\n";
+
+			int pid = fork();
+			if (pid < 0) {
+				throw std::runtime_error("fork failed");
+			}
+
+			if (pid == 0) {
+			} else {
+			}
 		}
 	}
 
-	return RanTests{};
+	return RanTests{std::move(result)};
 }
 
 auto gather_test_files() -> std::vector<fs::path> {
