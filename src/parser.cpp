@@ -6,6 +6,12 @@ using Tag = Token::Tag;
 
 using namespace Syntax;
 
+struct Operator {
+	Token const& tok;
+	int lp, rp;
+	Binop::Tag tag;
+};
+
 struct Parser {
 
 	Parser(std::vector<Token> const& toks_):toks{toks_}, cursor{0} {}
@@ -16,8 +22,26 @@ struct Parser {
 
 	auto expr_bp(int bp) -> Expr {
 		auto lhs = primary_expr();
-		// TODO: parse operators and precedence
+		while (true) {
+			auto op = maybe_op();
+			if (!op) break;
+			if (op->lp < bp) break;
+
+			step();
+
+			auto rhs = expr_bp(op->rp);
+
+			lhs = std::make_unique<Binop>(op->tag, std::move(lhs), std::move(rhs));
+		}
 		return lhs;
+	}
+
+	std::optional<Operator> maybe_op() {
+		if (peek() == Tag::Plus) return Operator{get(), 1, 2, Binop::Tag::Add};
+		if (peek() == Tag::Minus) return Operator{get(), 1, 2, Binop::Tag::Sub};
+		if (peek() == Tag::Star) return Operator{get(), 3, 4, Binop::Tag::Mul};
+		if (peek() == Tag::Slash) return Operator{get(), 3, 4, Binop::Tag::Div};
+		return std::nullopt;
 	}
 
 	auto primary_expr() -> Expr {
