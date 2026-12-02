@@ -111,16 +111,6 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 	auto so_path = cpp_path;
 	so_path.replace_extension(".so");
 
-	int pipefd[2];
-	if (pipe(pipefd) == -1) {
-		throw std::runtime_error("pipe failed");
-	}
-
-	auto const pid = fork();
-	if (pid < 0) {
-		throw std::runtime_error("fork failed"); // TODO perror?
-	}
-
 	char argv_data[][1024] = {
 		"clang++",
 		"-std=c++20",
@@ -139,6 +129,16 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 	// TODO: bounds checking et al
 	strcpy(argv_data[9], so_path.c_str());
 	strcpy(argv_data[10], cpp_path.c_str());
+
+	int pipefd[2];
+	if (pipe(pipefd) == -1) {
+		throw std::runtime_error("pipe failed");
+	}
+
+	auto const pid = fork();
+	if (pid < 0) {
+		throw std::runtime_error("fork failed"); // TODO perror?
+	}
 
 	if (pid == 0) {
 		close(pipefd[0]);
