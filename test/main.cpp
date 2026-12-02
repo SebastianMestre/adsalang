@@ -205,6 +205,8 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 
 	std::map<std::string, SingleTestReport> result;
 
+	// copy the name list because dlopen in the child process would re-register
+	// the symbols, potentially causing iterator invalidation inside the loop
 	auto names = test_names[cpp_path];
 	for (auto v : names) {
 
@@ -217,8 +219,7 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 		int pid = do_fork([&] {
 			close(pipefd2[0]);
 			dup2(pipefd2[1], 2);
-			void* so_handle =
-				dlopen(so_path.c_str(), RTLD_LAZY | RTLD_LOCAL);
+			void* so_handle = dlopen(so_path.c_str(), RTLD_LAZY | RTLD_LOCAL);
 			void* fn_handle = dlsym(so_handle, v.c_str());
 			void (*fn)();
 			*(void**)&fn = fn_handle;
@@ -233,8 +234,7 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 		std::string stderr_content;
 		auto buf = std::array<char, 1024>();
 		auto n_read = ssize_t(0);
-		while ((n_read = read(pipefd2[0], buf.data(), buf.size())) >
-			   0) {
+		while ((n_read = read(pipefd2[0], buf.data(), buf.size())) > 0) {
 			stderr_content.insert(
 				std::end(stderr_content),
 				std::begin(buf),
