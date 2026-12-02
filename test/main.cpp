@@ -23,6 +23,7 @@ Wanted features:
 - Right now things that raise exceptions just fail to link if they are not
   compiled with -fPIC? look into this. I had to add -fPIC in the Makefile which
   was not originally intended
+- asan support
 
 Some details:
 
