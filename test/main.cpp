@@ -103,6 +103,24 @@ auto main() -> int {
 	show_reports(test_reports);
 }
 
+auto do_fork(auto fn) -> int {
+	int pid = fork();
+	if (pid < 0) {
+		throw std::runtime_error("fork failed");
+	}
+
+	if (pid == 0) {
+		try {
+			fn();
+			_exit(0);
+		} catch (...) {
+			_exit(127);
+		}
+	} else {
+		return pid;
+	}
+}
+
 auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 
 	// run compiler
@@ -111,57 +129,38 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 	auto so_path = cpp_path;
 	so_path.replace_extension(".so");
 
-	char argv_data[][1024] = {
-		"clang++",
-		"-std=c++20",
-		"-shared",
-		"-fPIC",
-		"-include",
-		"libtest.hpp",
-		"-I",
-		"../src",
-		"-o",
-		"",
-		"",
-		"../bin/libasdalang.a",
-	};
-
-	// TODO: bounds checking et al
-	strcpy(argv_data[9], so_path.c_str());
-	strcpy(argv_data[10], cpp_path.c_str());
+	std::vector<std::string> args;
+	args.push_back("clang++");
+	args.push_back("-std=c++20");
+	args.push_back("-shared");
+	args.push_back("-fPIC");
+	args.push_back("-include");
+	args.push_back("libtest.hpp");
+	args.push_back("-I");
+	args.push_back("../src");
+	args.push_back("-o");
+	args.push_back(so_path);
+	args.push_back(cpp_path);
+	args.push_back("../bin/libasdalang.a");
 
 	int pipefd[2];
 	if (pipe(pipefd) == -1) {
 		throw std::runtime_error("pipe failed");
 	}
 
-	auto const pid = fork();
-	if (pid < 0) {
-		throw std::runtime_error("fork failed"); // TODO perror?
-	}
-
-	if (pid == 0) {
+	auto const pid = do_fork([&] {
 		close(pipefd[0]);
 		dup2(pipefd[1], 2); // redirect stderr into the fifo
 
-		char* const argv[] = {
-			argv_data[0],
-			argv_data[1],
-			argv_data[2],
-			argv_data[3],
-			argv_data[4],
-			argv_data[5],
-			argv_data[6],
-			argv_data[7],
-			argv_data[8],
-			argv_data[9],
-			argv_data[10],
-			argv_data[11],
-			nullptr,
-		};
-		execvp("clang++", argv);
+		std::vector<char*> pointers;
+		for (auto& s : args) {
+			pointers.push_back(s.data());
+		}
+		pointers.push_back(nullptr);
+
+		execvp("clang++", pointers.data());
 		_exit(127);
-	}
+	});
 
 	close(pipefd[1]);
 
@@ -189,9 +188,9 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 
 	if (status != 0) {
 		std::string command;
-		for (char* piece : argv_data) {
+		for (auto const& piece : args) {
 			command += " ";
-			command += std::string(piece);
+			command += piece;
 		}
 		return FailedToCompile{std::move(command), std::move(stderr_content)};
 	}
@@ -215,18 +214,9 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 			return RanTests{std::move(result)};
 		}
 
-		int pid = fork();
-		if (pid < 0) {
-			// maybe print an error?
-			return RanTests{std::move(result)};
-		}
-
-		// some TODOs for later
-		if (pid == 0) {
+		int pid = do_fork([&] {
 			close(pipefd2[0]);
 			dup2(pipefd2[1], 2);
-			// dlopen(so_path), dlsym(v), run the function, exit(0) on
-			// succes
 			void* so_handle =
 				dlopen(so_path.c_str(), RTLD_LAZY | RTLD_LOCAL);
 			void* fn_handle = dlsym(so_handle, v.c_str());
@@ -234,39 +224,39 @@ auto compile_and_run_file(fs::path const& cpp_path) -> TestReport {
 			*(void**)&fn = fn_handle;
 			fn();
 			_exit(0);
+		});
+
+		close(pipefd2[1]);
+		// wait for child exit status, capture stderr, push single
+		// report to result
+
+		std::string stderr_content;
+		auto buf = std::array<char, 1024>();
+		auto n_read = ssize_t(0);
+		while ((n_read = read(pipefd2[0], buf.data(), buf.size())) >
+			   0) {
+			stderr_content.insert(
+				std::end(stderr_content),
+				std::begin(buf),
+				std::begin(buf) + n_read);
+		}
+
+		close(pipefd2[0]);
+
+		auto status = 0;
+		if (waitpid(pid, &status, 0) < 0)
+			throw std::runtime_error("waitpid failed");
+		else if (WIFEXITED(status))
+			status = WEXITSTATUS(status);
+		else if (WIFSIGNALED(status))
+			status = 128 + WTERMSIG(status);
+		else
+			throw std::runtime_error("child did not exit");
+
+		if (status == 0) {
+			result[v] = TestOk{};
 		} else {
-			close(pipefd2[1]);
-			// wait for child exit status, capture stderr, push single
-			// report to result
-
-			std::string stderr_content;
-			auto buf = std::array<char, 1024>();
-			auto n_read = ssize_t(0);
-			while ((n_read = read(pipefd2[0], buf.data(), buf.size())) >
-				   0) {
-				stderr_content.insert(
-					std::end(stderr_content),
-					std::begin(buf),
-					std::begin(buf) + n_read);
-			}
-
-			close(pipefd2[0]);
-
-			auto status = 0;
-			if (waitpid(pid, &status, 0) < 0)
-				throw std::runtime_error("waitpid failed");
-			else if (WIFEXITED(status))
-				status = WEXITSTATUS(status);
-			else if (WIFSIGNALED(status))
-				status = 128 + WTERMSIG(status);
-			else
-				throw std::runtime_error("child did not exit");
-
-			if (status == 0) {
-				result[v] = TestOk{};
-			} else {
-				result[v] = TestFailed{status, std::move(stderr_content)};
-			}
+			result[v] = TestFailed{status, std::move(stderr_content)};
 		}
 	}
 
