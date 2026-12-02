@@ -6,10 +6,13 @@ BIN_DIR := bin
 BUILD_DIR := build
 TEST_DIR := test
 
-CXXFLAGS := -std=c++20 -Wall
+CXXFLAGS := -std=c++20 -Wall -g
 
 MODULES := \
+	ast \
 	lexer \
+	parser \
+	token \
 
 ALL_OBJECTS := $(MODULES:%=$(BUILD_DIR)/%.o)
 
