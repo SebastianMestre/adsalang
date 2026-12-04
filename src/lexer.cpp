@@ -49,6 +49,7 @@ auto tokenize(std::string_view source) -> std::vector<Token> {
 			if (s == "let") send(Tag::KwLet, start, std::move(s));
 			else if (s == "for") send(Tag::KwFor, start, std::move(s));
 			else if (s == "if") send(Tag::KwIf, start, std::move(s));
+			else if (s == "else") send(Tag::KwElse, start, std::move(s));
 			else send(Tag::Identifier, start, std::move(s));
 
 			continue;

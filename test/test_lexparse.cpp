@@ -21,10 +21,18 @@ TEST(basic_identifier) {
 	assert(parse_expr("x") == "(Var x)");
 }
 
-TEST(if_else_stmt_basic) {
-	assert(parse_stmt("if x {} else {}") == "(IfElse (Var x) (Block) (Block))");
-}
-
 TEST(block_stmt_basic) {
 	assert(parse_stmt("{}") == "(Block)");
+}
+
+TEST(block_stmt_nested) {
+	assert(parse_stmt("{{}}") == "(Block (Block))");
+}
+
+TEST(if_stmt_basic) {
+	assert(parse_stmt("if x {}") == "(IfElse (Var x) (Block) (Block))");
+}
+
+TEST(if_stmt_else) {
+	assert(parse_stmt("if x {{}} else {{}}") == "(IfElse (Var x) (Block (Block)) (Block (Block)))");
 }

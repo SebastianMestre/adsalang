@@ -20,6 +20,7 @@ struct Token {
 		// keywords
 		KwLet,
 		KwIf,
+		KwElse,
 		KwFor,
 
 		// Others

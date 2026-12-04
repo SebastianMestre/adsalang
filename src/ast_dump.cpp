@@ -50,6 +50,7 @@ auto dump_ast(std::ostream& out, Syntax::Block const& stmt) -> void {
 
 auto dump_ast(std::ostream& out, Syntax::IfElse const& stmt) -> void {
 	out << "(IfElse";
+	out << " ";
 	dump_ast(out, stmt.cond);
 	out << " ";
 	dump_ast(out, stmt.true_case);

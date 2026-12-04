@@ -60,10 +60,10 @@ struct Block {
 
 struct IfElse {
 	Expr cond;
-	Stmt true_case;
-	Stmt false_case;
+	Block true_case;
+	Block false_case;
 
-	IfElse(Expr cond_, Stmt true_case_, Stmt false_case_): cond{std::move(cond_)}, true_case{std::move(true_case_)}, false_case{std::move(false_case_)} {}
+	IfElse(Expr cond_, Block true_case_, Block false_case_): cond{std::move(cond_)}, true_case{std::move(true_case_)}, false_case{std::move(false_case_)} {}
 };
 
 } // namespace Syntax

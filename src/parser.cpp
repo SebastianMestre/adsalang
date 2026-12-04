@@ -14,10 +14,32 @@ struct Operator {
 
 struct Parser {
 
-	Parser(std::vector<Token> const& toks_):toks{toks_}, cursor{0} {}
+	Parser(std::vector<Token> const& toks_)
+		: toks{toks_}
+		, cursor{0} {}
 
 	auto stmt() -> Stmt {
+		if (eat(Tag::KwIf)) {
+			auto cond = expr();
+			auto true_case = block();
+			auto false_case = eat(Tag::KwElse) ? block() : Block{{}};
+			return std::make_unique<IfElse>(
+				std::move(cond), std::move(true_case), std::move(false_case));
+		} else if (peek() == Tag::LBrace) {
+			return std::make_unique<Block>(block());
+		}
 		return {};
+	}
+
+	auto block() -> Block {
+		if (!eat(Tag::LBrace)) {
+			fail();
+		}
+		auto items = std::vector<Stmt>();
+		while (!eat(Tag::RBrace)) {
+			items.push_back(stmt());
+		}
+		return {std::move(items)};
 	}
 
 	auto expr() -> Expr {
@@ -35,7 +57,8 @@ struct Parser {
 
 			auto rhs = expr_bp(op->rp);
 
-			lhs = std::make_unique<Binop>(op->tag, std::move(lhs), std::move(rhs));
+			lhs = std::make_unique<Binop>(
+				op->tag, std::move(lhs), std::move(rhs));
 		}
 		return lhs;
 	}
@@ -60,22 +83,22 @@ struct Parser {
 		}
 	}
 
-private:
+  private:
 	[[noreturn]] auto fail() -> void {
 		throw std::runtime_error("failed to parse");
 	}
 
-	auto take() -> Token const& { 
+	auto take() -> Token const& {
 		auto const& result = get();
 		step();
 		return result;
 	}
 
 	auto peek() -> Tag {
-		return cursor < int(toks.size()) ? toks[cursor].tag : Tag::Eof ;
+		return cursor < int(toks.size()) ? toks[cursor].tag : Tag::Eof;
 	}
 
-	auto get() -> Token const& { 
+	auto get() -> Token const& {
 		assert(cursor < int(toks.size()));
 		return toks[cursor];
 	}
@@ -93,7 +116,7 @@ private:
 		}
 	}
 
-private:
+  private:
 	std::vector<Token> const& toks;
 	int cursor;
 };
