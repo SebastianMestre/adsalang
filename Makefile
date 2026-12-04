@@ -10,6 +10,7 @@ CXXFLAGS := -std=c++20 -Wall -g
 
 MODULES := \
 	ast \
+	ast_dump \
 	lexer \
 	parser \
 	token \
