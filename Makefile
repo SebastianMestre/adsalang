@@ -11,6 +11,8 @@ CXXFLAGS := -std=c++20 -Wall -g
 MODULES := \
 	ast \
 	ast_dump \
+	bytecode \
+	bytecode_compile \
 	lexer \
 	parser \
 	token \
