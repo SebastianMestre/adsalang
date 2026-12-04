@@ -1,1 +1,4 @@
 test/main
+build
+bin
+test/*.so
