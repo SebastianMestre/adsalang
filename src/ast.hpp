@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <variant>
+#include <vector>
 
 namespace Syntax {
 
@@ -10,8 +11,14 @@ struct Var;
 struct Number;
 struct Binop;
 
+struct Block;
+struct IfElse;
+
 using Expr = std::variant<
 	std::unique_ptr<Var>, std::unique_ptr<Number>, std::unique_ptr<Binop>>;
+
+using Stmt = std::variant<
+	std::unique_ptr<Block>, std::unique_ptr<IfElse>>;
 
 struct Var {
 	std::string name;
@@ -43,6 +50,20 @@ struct Binop {
 		: tag{tag_}
 		, lhs{std::move(lhs_)}
 		, rhs{std::move(rhs_)} {}
+};
+
+struct Block {
+	std::vector<Stmt> body;
+
+	Block(std::vector<Stmt> body_) : body{std::move(body_)} {}
+};
+
+struct IfElse {
+	Expr cond;
+	Stmt true_case;
+	Stmt false_case;
+
+	IfElse(Expr cond_, Stmt true_case_, Stmt false_case_): cond{std::move(cond_)}, true_case{std::move(true_case_)}, false_case{std::move(false_case_)} {}
 };
 
 } // namespace Syntax
