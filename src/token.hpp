@@ -17,6 +17,9 @@ struct Token {
 		LBracket, RBracket,
 		LBrace, RBrace,
 
+		Semicolon,
+		Equals,
+
 		// keywords
 		KwLet,
 		KwIf,

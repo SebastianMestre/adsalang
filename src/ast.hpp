@@ -13,12 +13,13 @@ struct Binop;
 
 struct Block;
 struct IfElse;
+struct Let;
 
 using Expr = std::variant<
 	std::unique_ptr<Var>, std::unique_ptr<Number>, std::unique_ptr<Binop>>;
 
 using Stmt = std::variant<
-	std::unique_ptr<Block>, std::unique_ptr<IfElse>>;
+	std::unique_ptr<Block>, std::unique_ptr<IfElse>, std::unique_ptr<Let>>;
 
 struct Var {
 	std::string name;
@@ -64,6 +65,13 @@ struct IfElse {
 	Block false_case;
 
 	IfElse(Expr cond_, Block true_case_, Block false_case_): cond{std::move(cond_)}, true_case{std::move(true_case_)}, false_case{std::move(false_case_)} {}
+};
+
+struct Let {
+	std::string name;
+	Expr expr;
+
+	Let(std::string name_, Expr expr_) : name{std::move(name_)}, expr{std::move(expr_)} {}
 };
 
 } // namespace Syntax

@@ -25,10 +25,17 @@ struct Parser {
 			auto false_case = eat(Tag::KwElse) ? block() : Block{{}};
 			return std::make_unique<IfElse>(
 				std::move(cond), std::move(true_case), std::move(false_case));
+		} else if (eat(Tag::KwLet)) {
+			if (peek() != Tag::Identifier) fail();
+			auto const& name_tok = take();
+			if (!eat(Tag::Equals)) fail();
+			auto value_expr = expr();
+			if (!eat(Tag::Semicolon)) fail();
+			return std::make_unique<Let>(name_tok.content, std::move(value_expr));
 		} else if (peek() == Tag::LBrace) {
 			return std::make_unique<Block>(block());
 		}
-		return {};
+		fail();
 	}
 
 	auto block() -> Block {

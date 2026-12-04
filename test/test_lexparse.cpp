@@ -37,3 +37,8 @@ TEST(if_stmt_basic) {
 TEST(if_stmt_else) {
 	assert(parse_stmt("if x {{}} else {{}}") == "(IfElse (Var x) (Block (Block)) (Block (Block)))");
 }
+
+TEST(let_stmt) {
+	assert(parse_stmt("let x = 10;") == "(Let x (Number 10))");
+	assert(parse_stmt("let x = y + z;") == "(Let x (Binop Add (Var y) (Var z)))");
+}

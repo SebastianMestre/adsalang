@@ -68,7 +68,9 @@ auto tokenize(std::string_view source) -> std::vector<Token> {
 		if (peek() == '[') { send(Tag::LBracket, cursor, "["); step(); continue; }
 		if (peek() == ']') { send(Tag::RBracket, cursor, "]"); step(); continue; }
 		if (peek() == '{') { send(Tag::LBrace, cursor, "{"); step(); continue; }
-		if (peek() == '}') { send(Tag::RBrace, cursor, "}"); eat(); continue; }
+		if (peek() == '}') { send(Tag::RBrace, cursor, "}"); step(); continue; }
+		if (peek() == ';') { send(Tag::Semicolon, cursor, ";"); step(); continue; }
+		if (peek() == '=') { send(Tag::Equals, cursor, "="); step(); continue; }
 
 		if (cspace(peek())) { step(); continue; }
 

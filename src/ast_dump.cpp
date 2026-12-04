@@ -59,6 +59,12 @@ auto dump_ast(std::ostream& out, Syntax::IfElse const& stmt) -> void {
 	out << ")";
 }
 
+auto dump_ast(std::ostream& out, Syntax::Let const& stmt) -> void {
+	out << "(Let " << stmt.name << " ";
+	dump_ast(out, stmt.expr);
+	out << ")";
+}
+
 auto dump_ast(std::ostream& out, Syntax::Stmt const& stmt) -> void {
 	std::visit([&](auto const& stmt_) {
 		dump_ast(out, *stmt_);

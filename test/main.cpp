@@ -113,7 +113,11 @@ auto do_fork(auto fn) -> int {
 		try {
 			fn();
 			_exit(0);
+		} catch (std::exception& e) {
+			std::cerr << e.what() << "\n";
+			_exit(127);
 		} catch (...) {
+			std::cerr << "function raised nonstandard exception\n";
 			_exit(127);
 		}
 	} else {
