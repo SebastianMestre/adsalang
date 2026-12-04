@@ -16,6 +16,10 @@ struct Parser {
 
 	Parser(std::vector<Token> const& toks_):toks{toks_}, cursor{0} {}
 
+	auto stmt() -> Stmt {
+		return {};
+	}
+
 	auto expr() -> Expr {
 		return expr_bp(0);
 	}
@@ -95,6 +99,9 @@ private:
 };
 
 auto parse_expr(std::vector<Token> const& toks) -> Expr {
-	auto parser = Parser{toks};
-	return parser.expr();
+	return Parser{toks}.expr();
+};
+
+auto parse_stmt(std::vector<Token> const& toks) -> Stmt {
+	return Parser{toks}.stmt();
 };
