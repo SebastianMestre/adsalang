@@ -27,6 +27,7 @@ TEST(block_stmt_basic) {
 
 TEST(block_stmt_nested) {
 	assert(parse_stmt("{{}}") == "(Block (Block))");
+	assert(parse_stmt("{{}{}}") == "(Block (Block) (Block))");
 }
 
 TEST(if_stmt_basic) {
