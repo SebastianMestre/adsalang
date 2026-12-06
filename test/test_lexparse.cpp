@@ -47,3 +47,11 @@ TEST(function_definitions) {
 	assert(parse_stmt("fun f(): b { }") == "(FunctionDefinition f () (Var b) (Block))");
 	assert(parse_stmt("fun f(x: a): b { }") == "(FunctionDefinition f ((x (Var a))) (Var b) (Block))");
 }
+
+TEST(call_expression) {
+	assert(parse_expr("f()") == "(Call (Var f) ())");
+	assert(parse_expr("f(x)") == "(Call (Var f) ((Var x)))");
+	assert(parse_expr("f(x,y)") == "(Call (Var f) ((Var x) (Var y)))");
+	assert(parse_expr("1+f()") == "(Binop Add (Number 1) (Call (Var f) ()))");
+	assert(parse_expr("f()+1") == "(Binop Add (Call (Var f) ()) (Number 1))");
+}
