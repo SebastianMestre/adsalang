@@ -8,7 +8,7 @@ TEST_DIR := test
 
 CXXFLAGS := -std=c++20 -Wall -g
 
-MODULES := \
+COMMON_MODULES := \
 	ast \
 	ast_dump \
 	bytecode \
@@ -17,12 +17,14 @@ MODULES := \
 	parser \
 	token \
 
-ALL_OBJECTS := $(MODULES:%=$(BUILD_DIR)/%.o)
+COMMON_OBJECTS := $(COMMON_MODULES:%=$(BUILD_DIR)/%.o)
+
+ALL_OBJECTS := $(COMMON_OBJECTS)
 
 DEPS := $(ALL_OBJECTS:%.o=%.d)
 include $(DEPS)
 
-$(BIN_DIR)/libasdalang.a: $(ALL_OBJECTS)
+$(BIN_DIR)/libasdalang.a: $(COMMON_OBJECTS)
 	@echo "Building archive"
 	@mkdir -p $(dir $@)
 	@rm -f $@
