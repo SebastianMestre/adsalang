@@ -56,11 +56,18 @@ struct Parser {
 		if (peek() != Tag::Identifier) fail();
 		auto const& name = take();
 		if (!eat(Tag::LParen)) fail();
-		if (!eat(Tag::RParen)) fail();
+		auto params = std::vector<TypedBinder>();
+		while (!eat(Tag::RParen)) {
+			if (peek() != Tag::Identifier) fail();
+			auto const& param_name = take();
+			if (!eat(Tag::Colon)) fail();
+			auto param_t = type();
+			params.emplace_back(param_name.content, std::move(param_t));
+		}
 		if (!eat(Tag::Colon)) fail();
 		auto t = type();
 		auto body = block();
-		return {name.content, {}, std::move(t), std::move(body)};
+		return {name.content, std::move(params), std::move(t), std::move(body)};
 	}
 
 	auto type() -> Type {
