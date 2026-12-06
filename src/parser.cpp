@@ -87,22 +87,37 @@ struct Parser {
 			auto op = maybe_op();
 			if (!op) break;
 			if (op->lp < bp) break;
-
 			step();
 
-			auto rhs = expr_bp(op->rp);
-
-			lhs = std::make_unique<Binop>(
-				op->tag, std::move(lhs), std::move(rhs));
+			if (op->tok.tag == Tag::LParen) {
+				lhs = std::make_unique<Call>(call_cont(std::move(lhs)));
+			} else {
+				auto rhs = expr_bp(op->rp);
+				lhs = std::make_unique<Binop>(
+					op->tag, std::move(lhs), std::move(rhs));
+			}
 		}
 		return lhs;
 	}
 
-	std::optional<Operator> maybe_op() {
+	auto call_cont(Expr lhs) -> Call {
+		std::vector<Expr> args;
+		if (!eat(Tag::RParen)) while (true) {
+			auto arg = expr();
+			args.push_back(std::move(arg));
+			if (eat(Tag::Comma)) continue;
+			if (eat(Tag::RParen)) break;
+			fail();
+		}
+		return {std::move(lhs), std::move(args)};
+	}
+
+	auto maybe_op() -> std::optional<Operator> {
 		if (peek() == Tag::Plus) return Operator{get(), 1, 2, Binop::Tag::Add};
 		if (peek() == Tag::Minus) return Operator{get(), 1, 2, Binop::Tag::Sub};
 		if (peek() == Tag::Star) return Operator{get(), 3, 4, Binop::Tag::Mul};
 		if (peek() == Tag::Slash) return Operator{get(), 3, 4, Binop::Tag::Div};
+		if (peek() == Tag::LParen) return Operator{get(), 5, 6, Binop::Tag::Add}; // postfix operator doesn't need rp but putting a 6 for consistency
 		return std::nullopt;
 	}
 
