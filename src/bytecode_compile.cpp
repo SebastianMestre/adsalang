@@ -26,6 +26,11 @@ struct Compiler {
 		else if (expr.tag == Tag::Div) op(Op::Div);
 	}
 
+	void compile(Syntax::Call const& expr) {
+		// TODO
+		const_int(0);
+	}
+
 	void compile(Syntax::IfElse const& stmt) {
 		compile(stmt.cond);
 		auto p1 = jump_zero();

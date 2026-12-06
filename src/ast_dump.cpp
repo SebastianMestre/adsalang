@@ -33,6 +33,22 @@ auto dump_ast(std::ostream& out, Syntax::Binop const& expr) -> void {
 	out << ")";
 }
 
+auto dump_ast(std::ostream& out, Syntax::Call const& expr) -> void {
+	out << "(Call";
+	out << " ";
+	dump_ast(out, expr.target);
+	out << " ";
+	out << "(";
+	auto sep = "";
+	for (auto const& arg : expr.args) {
+		out << sep;
+		sep = " ";
+		dump_ast(out, arg);
+	}
+	out << ")";
+	out << ")";
+}
+
 auto dump_ast(std::ostream& out, Syntax::Expr const& expr) -> void {
 	std::visit([&](auto const& expr_) {
 		dump_ast(out, *expr_);

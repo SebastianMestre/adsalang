@@ -8,8 +8,10 @@
 namespace Syntax {
 
 struct Var;
+
 struct Number;
 struct Binop;
+struct Call;
 
 struct Block;
 struct IfElse;
@@ -17,7 +19,8 @@ struct Let;
 struct FunctionDefinition;
 
 using Expr = std::variant<
-	std::unique_ptr<Var>, std::unique_ptr<Number>, std::unique_ptr<Binop>>;
+	std::unique_ptr<Var>, std::unique_ptr<Number>, std::unique_ptr<Binop>,
+	std::unique_ptr<Call>>;
 
 using Stmt = std::variant<
 	std::unique_ptr<Block>, std::unique_ptr<IfElse>, std::unique_ptr<Let>,
@@ -55,6 +58,15 @@ struct Binop {
 		: tag{tag_}
 		, lhs{std::move(lhs_)}
 		, rhs{std::move(rhs_)} {}
+};
+
+struct Call {
+	Expr target;
+	std::vector<Expr> args;
+
+	Call(Expr target_, std::vector<Expr> args_)
+		: target{std::move(target_)}
+		, args{std::move(args_)} {}
 };
 
 struct Block {
