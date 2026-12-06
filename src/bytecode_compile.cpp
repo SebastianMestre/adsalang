@@ -55,6 +55,10 @@ struct Compiler {
 		// TODO
 	}
 
+	void compile(Syntax::Return const& stmt) {
+		// TODO
+	}
+
 	void compile(Syntax::Expr const& expr) {
 		std::visit([&](auto const& expr_) {
 			compile(*expr_);

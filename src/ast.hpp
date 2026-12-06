@@ -17,6 +17,7 @@ struct Block;
 struct IfElse;
 struct Let;
 struct FunctionDefinition;
+struct Return;
 
 using Expr = std::variant<
 	std::unique_ptr<Var>, std::unique_ptr<Number>, std::unique_ptr<Binop>,
@@ -24,7 +25,7 @@ using Expr = std::variant<
 
 using Stmt = std::variant<
 	std::unique_ptr<Block>, std::unique_ptr<IfElse>, std::unique_ptr<Let>,
-	std::unique_ptr<FunctionDefinition>>;
+	std::unique_ptr<FunctionDefinition>, std::unique_ptr<Return>>;
 
 using Type = std::variant<std::unique_ptr<Var>>;
 
@@ -114,6 +115,13 @@ struct FunctionDefinition {
 		, params{std::move(params_)}
 		, return_type{std::move(return_type_)}
 		, body{std::move(body_)} {}
+};
+
+struct Return {
+	Expr value;
+
+	Return(Expr value_)
+		: value{std::move(value_)} {}
 };
 
 } // namespace Syntax

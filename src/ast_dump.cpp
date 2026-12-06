@@ -103,6 +103,13 @@ auto dump_ast(std::ostream& out, Syntax::FunctionDefinition const& stmt) -> void
 	out << ")";
 }
 
+auto dump_ast(std::ostream& out, Syntax::Return const& stmt) -> void {
+	out << "(Return";
+	out << " ";
+	dump_ast(out, stmt.value);
+	out << ")";
+}
+
 auto dump_ast(std::ostream& out, Syntax::Stmt const& stmt) -> void {
 	std::visit([&](auto const& stmt_) {
 		dump_ast(out, *stmt_);
