@@ -120,11 +120,12 @@ struct Parser {
 	}
 
 	auto maybe_op() -> std::optional<Operator> {
-		if (peek() == Tag::Plus) return Operator{get(), 1, 2, Binop::Tag::Add};
-		if (peek() == Tag::Minus) return Operator{get(), 1, 2, Binop::Tag::Sub};
-		if (peek() == Tag::Star) return Operator{get(), 3, 4, Binop::Tag::Mul};
-		if (peek() == Tag::Slash) return Operator{get(), 3, 4, Binop::Tag::Div};
-		if (peek() == Tag::LParen) return Operator{get(), 5, 6, Binop::Tag::Add}; // postfix operator doesn't need rp but putting a 6 for consistency
+		if (peek() == Tag::DoubleEquals) return Operator{get(), 1, 2, Binop::Tag::CmpEqual};
+		if (peek() == Tag::Plus) return Operator{get(), 3, 4, Binop::Tag::Add};
+		if (peek() == Tag::Minus) return Operator{get(), 3, 4, Binop::Tag::Sub};
+		if (peek() == Tag::Star) return Operator{get(), 5, 6, Binop::Tag::Mul};
+		if (peek() == Tag::Slash) return Operator{get(), 5, 6, Binop::Tag::Div};
+		if (peek() == Tag::LParen) return Operator{get(), 7, 8, Binop::Tag::Add}; // postfix operator doesn't need rp but putting an 8 for consistency
 		return std::nullopt;
 	}
 

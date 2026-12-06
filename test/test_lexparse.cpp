@@ -60,3 +60,15 @@ TEST(call_expression) {
 TEST(return_stmt) {
 	assert(parse_stmt("return x;") == "(Return (Var x))");
 }
+
+TEST(misc_example) {
+	// just checking parsing succeeds
+	parse_stmt(R"(
+fun pow(x: int, n: int): int {
+	if n == 0 {
+		return 1;
+	}
+	return x * pow(x, n-1);
+}
+	)");
+}

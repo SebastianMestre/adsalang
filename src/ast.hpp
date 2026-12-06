@@ -49,6 +49,7 @@ struct Binop {
 		Sub,
 		Mul,
 		Div,
+		CmpEqual,
 	};
 
 	Tag tag;
