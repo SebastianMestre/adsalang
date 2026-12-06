@@ -28,6 +28,7 @@ struct Token {
 		KwIf,
 		KwElse,
 		KwFor,
+		KwReturn,
 
 		// Others
 		Identifier,
