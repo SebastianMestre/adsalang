@@ -14,12 +14,16 @@ struct Binop;
 struct Block;
 struct IfElse;
 struct Let;
+struct FunctionDefinition;
 
 using Expr = std::variant<
 	std::unique_ptr<Var>, std::unique_ptr<Number>, std::unique_ptr<Binop>>;
 
 using Stmt = std::variant<
-	std::unique_ptr<Block>, std::unique_ptr<IfElse>, std::unique_ptr<Let>>;
+	std::unique_ptr<Block>, std::unique_ptr<IfElse>, std::unique_ptr<Let>,
+	std::unique_ptr<FunctionDefinition>>;
+
+using Type = std::variant<std::unique_ptr<Var>>;
 
 struct Var {
 	std::string name;
@@ -56,7 +60,8 @@ struct Binop {
 struct Block {
 	std::vector<Stmt> body;
 
-	Block(std::vector<Stmt> body_) : body{std::move(body_)} {}
+	Block(std::vector<Stmt> body_)
+		: body{std::move(body_)} {}
 };
 
 struct IfElse {
@@ -64,14 +69,39 @@ struct IfElse {
 	Block true_case;
 	Block false_case;
 
-	IfElse(Expr cond_, Block true_case_, Block false_case_): cond{std::move(cond_)}, true_case{std::move(true_case_)}, false_case{std::move(false_case_)} {}
+	IfElse(Expr cond_, Block true_case_, Block false_case_)
+		: cond{std::move(cond_)}
+		, true_case{std::move(true_case_)}
+		, false_case{std::move(false_case_)} {}
 };
 
 struct Let {
 	std::string name;
 	Expr expr;
 
-	Let(std::string name_, Expr expr_) : name{std::move(name_)}, expr{std::move(expr_)} {}
+	Let(std::string name_, Expr expr_)
+		: name{std::move(name_)}
+		, expr{std::move(expr_)} {}
+};
+
+struct TypedBinder {
+	std::string name;
+	Type type;
+};
+
+struct FunctionDefinition {
+	std::string name;
+	std::vector<TypedBinder> params;
+	Type return_type;
+	Block body;
+
+	FunctionDefinition(
+		std::string name_, std::vector<TypedBinder> params_, Type return_type_,
+		Block body_)
+		: name{std::move(name_)}
+		, params{std::move(params_)}
+		, return_type{std::move(return_type_)}
+		, body{std::move(body_)} {}
 };
 
 } // namespace Syntax

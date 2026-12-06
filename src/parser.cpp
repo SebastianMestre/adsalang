@@ -32,6 +32,8 @@ struct Parser {
 			auto value_expr = expr();
 			if (!eat(Tag::Semicolon)) fail();
 			return std::make_unique<Let>(name_tok.content, std::move(value_expr));
+		} else if(peek() == Tag::KwFun) {
+			return std::make_unique<FunctionDefinition>(function_definition());
 		} else if (peek() == Tag::LBrace) {
 			return std::make_unique<Block>(block());
 		}
@@ -47,6 +49,25 @@ struct Parser {
 			items.push_back(stmt());
 		}
 		return {std::move(items)};
+	}
+
+	auto function_definition() -> FunctionDefinition {
+		if (!eat(Tag::KwFun)) fail();
+		if (peek() != Tag::Identifier) fail();
+		auto const& name = take();
+		if (!eat(Tag::LParen)) fail();
+		if (!eat(Tag::RParen)) fail();
+		if (!eat(Tag::Colon)) fail();
+		auto t = type();
+		auto body = block();
+		return {name.content, {}, std::move(t), std::move(body)};
+	}
+
+	auto type() -> Type {
+		if (peek() == Tag::Identifier) {
+			return std::make_unique<Var>(take().content);
+		}
+		fail();
 	}
 
 	auto expr() -> Expr {
@@ -92,7 +113,15 @@ struct Parser {
 
   private:
 	[[noreturn]] auto fail() -> void {
-		throw std::runtime_error("failed to parse");
+		std::string message;
+		message += "Error: failed to parse\n";
+		if (peek() != Tag::Eof) {
+			message += "       current token: '";
+			message += get().content;
+			message += "'\n";
+		}
+
+		throw std::runtime_error(std::move(message));
 	}
 
 	auto take() -> Token const& {

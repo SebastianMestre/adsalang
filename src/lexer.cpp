@@ -47,6 +47,7 @@ auto tokenize(std::string_view source) -> std::vector<Token> {
 			while (cid(peek())) s.push_back(eat());
 
 			if (s == "let") send(Tag::KwLet, start, std::move(s));
+			else if (s == "fun") send(Tag::KwFun, start, std::move(s));
 			else if (s == "for") send(Tag::KwFor, start, std::move(s));
 			else if (s == "if") send(Tag::KwIf, start, std::move(s));
 			else if (s == "else") send(Tag::KwElse, start, std::move(s));
@@ -69,6 +70,7 @@ auto tokenize(std::string_view source) -> std::vector<Token> {
 		if (peek() == ']') { send(Tag::RBracket, cursor, "]"); step(); continue; }
 		if (peek() == '{') { send(Tag::LBrace, cursor, "{"); step(); continue; }
 		if (peek() == '}') { send(Tag::RBrace, cursor, "}"); step(); continue; }
+		if (peek() == ':') { send(Tag::Colon, cursor, ":"); step(); continue; }
 		if (peek() == ';') { send(Tag::Semicolon, cursor, ";"); step(); continue; }
 		if (peek() == '=') { send(Tag::Equals, cursor, "="); step(); continue; }
 

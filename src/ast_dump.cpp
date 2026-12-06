@@ -65,9 +65,37 @@ auto dump_ast(std::ostream& out, Syntax::Let const& stmt) -> void {
 	out << ")";
 }
 
+auto dump_ast(std::ostream& out, Syntax::FunctionDefinition const& stmt) -> void {
+	out << "(FunctionDefinition " << stmt.name;
+	out << " ";
+	out << "(";
+	auto sep = "";
+	for (auto const& binder : stmt.params) {
+		out << sep;
+		sep = " ";
+		out << "(";
+		out << binder.name;
+		out << " ";
+		dump_ast(out, binder.type);
+		out << ")";
+	}
+	out << ")";
+	out << " ";
+	dump_ast(out, stmt.return_type);
+	out << " ";
+	dump_ast(out, stmt.body);
+	out << ")";
+}
+
 auto dump_ast(std::ostream& out, Syntax::Stmt const& stmt) -> void {
 	std::visit([&](auto const& stmt_) {
 		dump_ast(out, *stmt_);
 	}, stmt);
+}
+
+auto dump_ast(std::ostream& out, Syntax::Type const& type) -> void {
+	std::visit([&](auto const& type_) {
+		dump_ast(out, *type_);
+	}, type);
 }
 

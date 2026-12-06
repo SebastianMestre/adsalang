@@ -42,3 +42,8 @@ TEST(let_stmt) {
 	assert(parse_stmt("let x = 10;") == "(Let x (Number 10))");
 	assert(parse_stmt("let x = y + z;") == "(Let x (Binop Add (Var y) (Var z)))");
 }
+
+TEST(function_definitions) {
+	assert(parse_stmt("fun f(): b { }") == "(FunctionDefinition f () (Var b) (Block))");
+	// assert(parse_stmt("fun f(x: a): b { }") == "(FunctionDefinition f ((x (Var a))) (Var b) (Block))");
+}

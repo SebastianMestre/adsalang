@@ -17,11 +17,13 @@ struct Token {
 		LBracket, RBracket,
 		LBrace, RBrace,
 
+		Colon,
 		Semicolon,
 		Equals,
 
 		// keywords
 		KwLet,
+		KwFun,
 		KwIf,
 		KwElse,
 		KwFor,
