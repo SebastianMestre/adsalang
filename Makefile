@@ -19,10 +19,23 @@ COMMON_MODULES := \
 
 COMMON_OBJECTS := $(COMMON_MODULES:%=$(BUILD_DIR)/%.o)
 
-ALL_OBJECTS := $(COMMON_OBJECTS)
+INTERPRETER_ENTRY := main
+INTERPRETER_ENTRY_OBJECT = $(INTERPRETER_ENTRY:%=$(BUILD_DIR)/%.o)
+
+ALL_OBJECTS := \
+	$(COMMON_OBJECTS) \
+	$(INTERPRETER_ENTRY_OBJECT)
 
 DEPS := $(ALL_OBJECTS:%.o=%.d)
 include $(DEPS)
+
+$(BIN_DIR)/adsai: $(COMMON_OBJECTS) $(INTERPRETER_ENTRY_OBJECT)
+	@echo "Building interpreter"
+	@mkdir -p $(dir $@)
+	@$(CXX) $^ -o $@
+
+.PHONY: interpreter
+interpreter: $(BIN_DIR)/adsai
 
 $(BIN_DIR)/libasdalang.a: $(COMMON_OBJECTS)
 	@echo "Building archive"
