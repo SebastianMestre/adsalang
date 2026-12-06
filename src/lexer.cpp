@@ -72,6 +72,7 @@ auto tokenize(std::string_view source) -> std::vector<Token> {
 		if (peek() == '}') { send(Tag::RBrace, cursor, "}"); step(); continue; }
 		if (peek() == ':') { send(Tag::Colon, cursor, ":"); step(); continue; }
 		if (peek() == ';') { send(Tag::Semicolon, cursor, ";"); step(); continue; }
+		if (peek() == ',') { send(Tag::Comma, cursor, ","); step(); continue; }
 		if (peek() == '=') { send(Tag::Equals, cursor, "="); step(); continue; }
 
 		if (cspace(peek())) { step(); continue; }

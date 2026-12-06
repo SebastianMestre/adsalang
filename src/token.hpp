@@ -19,6 +19,7 @@ struct Token {
 
 		Colon,
 		Semicolon,
+		Comma,
 		Equals,
 
 		// keywords
