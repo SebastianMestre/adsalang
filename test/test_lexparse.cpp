@@ -46,6 +46,7 @@ TEST(let_stmt) {
 TEST(function_definitions) {
 	assert(parse_stmt("fun f(): b { }") == "(FunctionDefinition f () (Var b) (Block))");
 	assert(parse_stmt("fun f(x: a): b { }") == "(FunctionDefinition f ((x (Var a))) (Var b) (Block))");
+	assert(parse_stmt("fun f(x: a, y: t): b { }") == "(FunctionDefinition f ((x (Var a)) (y (Var t))) (Var b) (Block))");
 }
 
 TEST(call_expression) {
