@@ -32,6 +32,10 @@ struct Parser {
 			auto value_expr = expr();
 			if (!eat(Tag::Semicolon)) fail();
 			return std::make_unique<Let>(name_tok.content, std::move(value_expr));
+		} else if (eat(Tag::KwReturn)) {
+			auto value = expr();
+			if (!eat(Tag::Semicolon)) fail();
+			return std::make_unique<Return>(std::move(value));
 		} else if(peek() == Tag::KwFun) {
 			return std::make_unique<FunctionDefinition>(function_definition());
 		} else if (peek() == Tag::LBrace) {

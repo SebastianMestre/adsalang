@@ -55,3 +55,7 @@ TEST(call_expression) {
 	assert(parse_expr("1+f()") == "(Binop Add (Number 1) (Call (Var f) ()))");
 	assert(parse_expr("f()+1") == "(Binop Add (Call (Var f) ()) (Number 1))");
 }
+
+TEST(return_stmt) {
+	assert(parse_stmt("return x;") == "(Return (Var x))");
+}
