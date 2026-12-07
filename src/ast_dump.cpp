@@ -24,7 +24,7 @@ auto dump_ast(std::ostream& out, Syntax::Number const& expr) -> void {
 
 auto dump_ast(std::ostream& out, Syntax::Binop const& expr) -> void {
 	char const* strings[] = {
-		"Add", "Sub", "Mul", "Div",
+		"Add", "Sub", "Mul", "Div", "CmpEqual",
 	};
 	out << "(Binop " << strings[int(expr.tag)] << " ";
 	dump_ast(out, expr.lhs);
