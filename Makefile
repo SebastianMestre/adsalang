@@ -13,8 +13,10 @@ COMMON_MODULES := \
 	ast_dump \
 	bytecode \
 	bytecode_compile \
+	bytecode_run \
 	lexer \
 	parser \
+	runtime \
 	token \
 
 COMMON_OBJECTS := $(COMMON_MODULES:%=$(BUILD_DIR)/%.o)
