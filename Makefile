@@ -1,12 +1,11 @@
 
 CXX := clang++
-
-SOURCE_DIR := src
-BIN_DIR := bin
-BUILD_DIR := build
-TEST_DIR := test
-
 CXXFLAGS := -std=c++20 -Wall -g
+
+SRC := src
+BIN := bin
+BUILD := build
+TEST := test
 
 COMMON_MODULES := \
 	ast \
@@ -19,10 +18,10 @@ COMMON_MODULES := \
 	runtime \
 	token \
 
-COMMON_OBJECTS := $(COMMON_MODULES:%=$(BUILD_DIR)/%.o)
+COMMON_OBJECTS := $(COMMON_MODULES:%=$(BUILD)/%.o)
 
 INTERPRETER_ENTRY := main
-INTERPRETER_ENTRY_OBJECT = $(INTERPRETER_ENTRY:%=$(BUILD_DIR)/%.o)
+INTERPRETER_ENTRY_OBJECT = $(INTERPRETER_ENTRY:%=$(BUILD)/%.o)
 
 ALL_OBJECTS := \
 	$(COMMON_OBJECTS) \
@@ -31,40 +30,40 @@ ALL_OBJECTS := \
 DEPS := $(ALL_OBJECTS:%.o=%.d)
 include $(DEPS)
 
-$(BIN_DIR)/adsai: $(COMMON_OBJECTS) $(INTERPRETER_ENTRY_OBJECT)
+$(BIN)/adsai: $(COMMON_OBJECTS) $(INTERPRETER_ENTRY_OBJECT)
 	@echo "Building interpreter"
 	@mkdir -p $(@D)
 	@$(CXX) $^ -o $@
 
 .PHONY: interpreter
-interpreter: $(BIN_DIR)/adsai
+interpreter: $(BIN)/adsai
 
-$(BIN_DIR)/libasdalang.a: $(COMMON_OBJECTS)
+$(BIN)/libasdalang.a: $(COMMON_OBJECTS)
 	@echo "Building archive"
 	@mkdir -p $(@D)
 	@rm -f $@
 	@ar rcs $@ $^
 
 .PHONY: archive
-archive: $(BIN_DIR)/libasdalang.a
+archive: $(BIN)/libasdalang.a
 
 .PHONY: test
 test: archive
 	@echo "Running tests"
-	@$(TEST_DIR)/run.sh
+	@$(TEST)/run.sh
 
 .PHONY: clean
 clean:
-	rm -rf $(BUILD_DIR)
-	rm -rf $(BIN_DIR)
-	rm -f $(TEST_DIR)/*.o
+	rm -rf $(BUILD)
+	rm -rf $(BIN)
+	rm -f $(TEST)/*.o
 
-$(BUILD_DIR)/%.o: $(SOURCE_DIR)/%.cpp
+$(BUILD)/%.o: $(SRC)/%.cpp
 	@printf "%-15s%s\n" "[ $(CXX) ]" $@
 	@mkdir -p $(@D)
 	@$(CXX) $(CXXFLAGS) -fPIC -c -o $@ $<
 
-$(BUILD_DIR)/%.d: $(SOURCE_DIR)/%.cpp
+$(BUILD)/%.d: $(SRC)/%.cpp
 	@mkdir -p $(@D)
 	@set -e; rm -f $@; \
-	$(CXX) -MM $(CPPFLAGS) -MT $(BUILD_DIR)/$*.o -MT $@ -MF $@ $<
+	$(CXX) -MM $(CPPFLAGS) -MT $(BUILD)/$*.o -MT $@ -MF $@ $<
