@@ -33,7 +33,7 @@ include $(DEPS)
 
 $(BIN_DIR)/adsai: $(COMMON_OBJECTS) $(INTERPRETER_ENTRY_OBJECT)
 	@echo "Building interpreter"
-	@mkdir -p $(dir $@)
+	@mkdir -p $(@D)
 	@$(CXX) $^ -o $@
 
 .PHONY: interpreter
@@ -41,7 +41,7 @@ interpreter: $(BIN_DIR)/adsai
 
 $(BIN_DIR)/libasdalang.a: $(COMMON_OBJECTS)
 	@echo "Building archive"
-	@mkdir -p $(dir $@)
+	@mkdir -p $(@D)
 	@rm -f $@
 	@ar rcs $@ $^
 
@@ -61,10 +61,10 @@ clean:
 
 $(BUILD_DIR)/%.o: $(SOURCE_DIR)/%.cpp
 	@printf "%-15s%s\n" "[ $(CXX) ]" $@
-	@mkdir -p $(dir $@)
+	@mkdir -p $(@D)
 	@$(CXX) $(CXXFLAGS) -fPIC -c -o $@ $<
 
 $(BUILD_DIR)/%.d: $(SOURCE_DIR)/%.cpp
-	@mkdir -p $(dir $@)
+	@mkdir -p $(@D)
 	@set -e; rm -f $@; \
 	$(CXX) -MM $(CPPFLAGS) -MT $(BUILD_DIR)/$*.o -MT $@ -MF $@ $<
