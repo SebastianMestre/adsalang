@@ -64,6 +64,6 @@ $(BUILD)/%.o: $(SRC)/%.cpp
 	@$(CXX) $(CXXFLAGS) -fPIC -c -o $@ $<
 
 $(BUILD)/%.d: $(SRC)/%.cpp
+	@printf "%-15s%s\n" "[ $(CXX) ]" $@
 	@mkdir -p $(@D)
-	@set -e; rm -f $@; \
-	$(CXX) -MM $(CPPFLAGS) -MT $(BUILD)/$*.o -MT $@ -MF $@ $<
+	@$(CXX) -MM $(CPPFLAGS) -MT $(BUILD)/$*.o -MT $@ -MF $@ $<
